@@ -97,7 +97,7 @@ export function FloatViews({ id, track }: { id: string; track: TrackPoint[] }) {
       {error && (
         <p className="flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-2" role="alert">
           <WarningCircle size={16} weight="fill" className="text-warn" />
-          The measurements didn&apos;t load. The API may be waking up; refresh in a few seconds.
+          The measurements didn&apos;t load. The API may be waking up; refresh in a minute.
         </p>
       )}
 

@@ -119,7 +119,7 @@ export function CompareView({ ids, initial }: { ids: string[]; initial: string[]
       )}
       {status === "error" && (
         <p className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-2" role="alert">
-          The measurements didn&apos;t load. The API may be waking up; try again in a few seconds.
+          The measurements didn&apos;t load. The API may be waking up; try again in a minute.
         </p>
       )}
       {ready && status === "loading" && <div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-surface-2" aria-label="Loading" />}
