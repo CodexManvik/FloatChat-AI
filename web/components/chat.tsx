@@ -210,7 +210,7 @@ function Turn({ run, now, onRetry, onAsk, isLast }: {
           <div className="rounded-xl border border-line bg-surface px-3 py-3">
             <RunLog steps={run.steps} phase={phase} />
             {waking && (
-              <p className="mt-2 pl-8 text-xs text-ink-2">The API is waking up (free hosting sleeps when idle). This takes a few seconds.</p>
+              <p className="mt-2 pl-8 text-xs text-ink-2">The API is waking up (free hosting sleeps when idle). The first answer can take up to a minute.</p>
             )}
           </div>
         ) : run.steps.length > 0 ? (
@@ -330,7 +330,7 @@ export function Chat({ initialQuestion, coverage }: { initialQuestion?: string; 
       } catch (error) {
         if (abort.signal.aborted) update(id, (r) => stopRun(r, Date.now()));
         else if (error instanceof RateLimitedError) update(id, (r) => failRun(r, error.message, Date.now()));
-        else update(id, (r) => failRun(r, "Couldn't reach the FloatChat API. It may be waking up; try again in a few seconds.", Date.now()));
+        else update(id, (r) => failRun(r, "Couldn't reach the FloatChat API. It may be waking up; try again in a minute.", Date.now()));
       } finally {
         controller.current = null;
       }

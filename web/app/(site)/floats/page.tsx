@@ -24,7 +24,7 @@ export default async function FloatsPage() {
           <FloatIndex floats={floats} />
         ) : (
           <p className="rounded-[var(--radius-card)] border border-dashed border-line p-10 text-center text-ink-2">
-            The float list didn&apos;t load. The API may be waking up; refresh in a few seconds.
+            The float list didn&apos;t load. The API may be waking up; refresh in a minute.
           </p>
         )}
       </div>

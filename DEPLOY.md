@@ -6,7 +6,7 @@ FloatChat's live demo runs entirely on free tiers:
 |---|---|---|
 | Database (Postgres + pgvector) | [Neon](https://neon.com) free plan | 1 GB storage; suspends when idle |
 | API (FastAPI container) | [Render](https://render.com) free web service | 512 MB / 0.1 CPU; sleeps after 15 min idle; 750 free hours a month |
-| Keep-awake ping | [cron-job.org](https://cron-job.org) | calls `/ping` every 10 min so Render never sleeps |
+| Keep-awake ping | [cron-job.org](https://cron-job.org) | calls `/ping` every 10 min on weekdays so Render stays awake |
 | Data loading | GitHub Actions | backfill once, refresh daily at 02:00 UTC |
 | LLM | [Groq](https://console.groq.com) | free API key |
 | Web app (Next.js) | [Vercel](https://vercel.com) Hobby plan | static pages from a global CDN; the browser streams answers straight from the API |
@@ -91,9 +91,14 @@ You create every account and paste every secret yourself. Nothing secret goes in
 
 1. Sign up at cron-job.org and create a cron job:
    - URL: `https://<your-service>.onrender.com/ping`
-   - Schedule: every 10 minutes
-2. Render's free tier sleeps after 15 minutes without traffic and allows 750 instance hours a month, enough for one
-   service running all month. `/ping` never touches the database, so Neon still suspends between real visits.
+   - Schedule: every 10 minutes, **Monday to Friday only**
+   - Notifications: turn on the email for failed runs
+2. Why weekdays only: Render's free tier sleeps after 15 minutes without traffic and allows 750 instance hours a month
+   across the whole workspace. Pinging around the clock uses 720–744 hours, so anything else on the free tier tips
+   it over, and Render then suspends every free service until the month resets (the ping gets an instant
+   `503 Service Unavailable` and cron-job.org switches the job off). Weekdays only is about 530 hours. At weekends the
+   first visitor waits up to a minute while the API wakes; the site tells them so.
+3. `/ping` never touches the database, so Neon still suspends between real visits.
 
 ## 5. Vercel: the web app
 
@@ -163,7 +168,8 @@ without it, all visitors would share one rate limit.
 | `/health` says `"database": "disconnected"` | Check `DATABASE_URL` uses `floatchat_reader` and the right password, and keeps `?sslmode=require` |
 | `/health` says `"vector_index": "empty"` | The backfill has not finished or failed: check **Actions → Backfill data** |
 | LLM shows *missing or invalid LLM_API_KEY* | Re-paste the Groq key in Render's environment variables (it redeploys automatically) |
-| The first request takes about a minute | The service went to sleep: check the cron-job.org job is enabled and succeeding |
+| The first request takes about a minute | The service went to sleep: expected at weekends; on weekdays check the cron-job.org job is enabled and succeeding |
+| cron-job.org shows instant `503 Service Unavailable` and disabled the job | Render suspended the service, usually because the workspace used its 750 free hours: check Render → Billing, remove other free services, and re-enable the job after the monthly reset |
 | Daily refresh failed | Usually ERDDAP being slow or down; the site keeps serving the previous data. Re-run the workflow later |
 | The web app shows *Couldn't reach the FloatChat API* | Check `NEXT_PUBLIC_API_URL` on Vercel (then redeploy) and that the Vercel URL is in Render's `ALLOWED_ORIGINS` |
 | Streamlit app says it can't reach the API | Check `BACKEND_URL` in the app's **Settings → Secrets** (no trailing slash needed) and that the Render service is Live |
