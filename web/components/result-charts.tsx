@@ -25,8 +25,8 @@ function depthPanel(width: number, data: DepthPoint[], key: "t" | "s", label: st
   const points = data.filter((d) => Number.isFinite(d[key]));
   return Plot.plot({
     ...base(width, 360),
-    y: { reverse: true, label: "Depth (m)" },
-    x: { label, nice: true },
+    y: { reverse: true, label: "Depth (m)", labelArrow: "none" },
+    x: { label, nice: true, labelArrow: "none" },
     marks: [
       Plot.line(points, { x: key, y: "depth", stroke, strokeWidth: 2, curve: "monotone-y" }),
       Plot.dot(points, { x: key, y: "depth", fill: stroke, r: 2.5, tip: true }),
@@ -59,7 +59,7 @@ function Bars({ rows, x, y, label, color, scheme }: {
         ...base(width, 300),
         marginBottom: 56,
         x: { label: null, tickRotate: data.length > 5 ? -20 : 0 },
-        y: { label, nice: true },
+        y: { label, nice: true, labelArrow: "none" },
         color: scheme ? { type: "linear", range: [...CMOCEAN[scheme]].slice(1), interpolate: "rgb" } : undefined,
         marks: [
           Plot.barY(data, { x, y, fill: scheme ? y : color, rx: 4, tip: true, sort: { x: "-y" } }),
@@ -79,7 +79,7 @@ function MonthlyTrend({ rows }: { rows: Row[] }) {
       return Plot.plot({
         ...base(width, 300),
         x: { label: null, type: "utc" },
-        y: { label: "Temperature (°C)", nice: true },
+        y: { label: "Temperature (°C)", nice: true, labelArrow: "none" },
         marks: [
           Plot.line(data, { x: "month", y: "t", stroke: TEMP, strokeWidth: 2, curve: "monotone-x" }),
           Plot.dot(data, { x: "month", y: "t", fill: TEMP, r: 3, tip: true }),
@@ -99,7 +99,7 @@ function TopFloats({ rows }: { rows: Row[] }) {
         ...base(width, Math.max(220, data.length * 22 + 40)),
         marginLeft: 72,
         grid: false,
-        x: { label: "Profiles", nice: true, grid: true },
+        x: { label: "Profiles", nice: true, grid: true, labelArrow: "none" },
         y: { label: null },
         color: { type: "linear", range: [...CMOCEAN.thermal].slice(1), interpolate: "rgb", legend: false },
         marks: [Plot.barX(data, { y: "float", x: "n", fill: "t", rx: 3, sort: { y: "-x" }, tip: true })],
@@ -135,23 +135,24 @@ export function ResultChart({ intent, rows }: { intent: string | null; rows: Row
 export function DataTable({ rows, max = 50 }: { rows: Row[]; max?: number }) {
   if (!rows.length) return null;
   const columns = Object.keys(rows[0]);
+  const numeric = new Set(columns.filter((c) => rows.some((r) => typeof r[c] === "number")));
   const show = (v: unknown) =>
     typeof v === "number" ? (Number.isInteger(v) ? v.toLocaleString("en-US") : v.toFixed(3)) : v == null ? "" : String(v);
   return (
-    <div className="max-h-80 overflow-auto rounded-xl border border-line">
+    <div tabIndex={0} aria-label="Data table" className="max-h-80 overflow-auto rounded-xl border border-line">
       <table className="tabular w-full text-left text-[13px]">
         <thead className="sticky top-0 bg-surface-2 text-ink-2">
           <tr>
             {columns.map((c) => (
-              <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">{c.replace(/_/g, " ")}</th>
+              <th key={c} className={`whitespace-nowrap px-3 py-2 font-medium ${numeric.has(c) ? "text-right" : ""}`}>{c.replace(/_/g, " ")}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="font-mono text-[12px]">
+        <tbody>
           {rows.slice(0, max).map((row, i) => (
             <tr key={i} className="border-t border-line">
               {columns.map((c) => (
-                <td key={c} className="whitespace-nowrap px-3 py-1.5">{show(row[c])}</td>
+                <td key={c} className={`whitespace-nowrap px-3 py-1.5 ${numeric.has(c) ? "text-right font-mono text-[12px]" : ""}`}>{show(row[c])}</td>
               ))}
             </tr>
           ))}

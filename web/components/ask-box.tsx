@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
@@ -37,10 +36,9 @@ export function AskBox({ placeholder = "Average temperature at each depth in the
         />
         <button
           type="submit"
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-accent-ink transition-transform active:scale-[0.98]"
+          className="inline-flex h-10 shrink-0 items-center rounded-full bg-accent px-6 text-sm font-medium text-accent-ink transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98]"
         >
           Ask
-          <ArrowRight size={16} weight="bold" />
         </button>
       </div>
     </form>

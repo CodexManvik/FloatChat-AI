@@ -22,7 +22,13 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34, fontWeight: 600 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 44, background: "linear-gradient(180deg, #ecedee22 50%, #ff5b1f 50%)", border: "1px solid #ecedee44" }} />
+          <svg width="48" height="48" viewBox="0 0 24 24">
+            <path d="M1.5 11h5M17.5 11h5" stroke="#ecedee" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M7 11h10v5.5a5 5 0 0 1-10 0z" fill="#ff5b1f" />
+            <rect x="7" y="5.75" width="10" height="16" rx="5" fill="none" stroke="#ecedee" strokeWidth="1.5" />
+            <path d="M12 1.25v4.5" stroke="#ecedee" strokeWidth="1.5" strokeLinecap="round" />
+            <rect x="5.25" y="14.5" width="13.5" height="2.75" rx="1.375" fill="#ecedee" />
+          </svg>
           FloatChat
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
