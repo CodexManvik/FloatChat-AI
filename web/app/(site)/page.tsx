@@ -167,16 +167,15 @@ export default async function Home() {
           Statistics become SQL on the database. Questions about particular profiles become a search of their
           descriptions. Follow-ups such as &ldquo;now only the Bay of Bengal&rdquo; keep the context.
         </p>
-        <ul className="mt-10 grid gap-3 md:grid-cols-2">
+        <ul className="mt-10 grid border-t border-line md:grid-cols-2 md:gap-x-12">
           {QUESTIONS.map(({ q, how }) => (
-            <li key={q}>
+            <li key={q} className="border-b border-line">
               <Link
                 href={`/chat?q=${encodeURIComponent(q)}`}
-                className="group flex h-full items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface px-5 py-4 transition-colors hover:border-line-strong"
+                className="group block rounded-sm px-1 py-4 text-ink-2 transition-colors hover:bg-surface-2/60 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <span className="flex-1 text-[15px] leading-snug">{q}</span>
-                <span className="rounded-lg border border-line px-2 py-0.5 font-mono text-xs text-ink-2">{how}</span>
-                <ArrowRight size={16} className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+                <span className="block text-base leading-snug underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-accent">{q}</span>
+                <span className="mt-1 block text-sm text-muted">{how === "SQL" ? "Runs SQL" : "Searches profiles"}</span>
               </Link>
             </li>
           ))}
