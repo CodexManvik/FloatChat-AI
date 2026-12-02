@@ -2,6 +2,7 @@
 
 import {
   CaretDown,
+  CheckCircle,
   CircleNotch,
   Copy,
   Database,
@@ -26,81 +27,76 @@ const PHASE_LABEL: Record<Exclude<Phase, null>, string> = {
 
 type Tone = "ok" | "warn" | "active";
 
-const TONE_CLASS: Record<Tone, string> = {
-  ok: "text-ok",
-  warn: "text-warn",
-  active: "text-accent",
-};
-
-function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-lg border border-line bg-surface-2 px-1.5 py-px text-xs text-ink-2">{children}</span>;
+function StatusIcon({ tone }: { tone: Tone }) {
+  if (tone === "active") return <CircleNotch size={16} weight="bold" className="animate-spin text-accent" aria-hidden />;
+  if (tone === "warn") return <WarningCircle size={16} weight="fill" className="text-warn" aria-hidden />;
+  return <CheckCircle size={16} weight="fill" className="text-ok" aria-hidden />;
 }
 
-/**
- * One line of the run log, read like an instrument panel: step name, what happened, timing on the right.
- * The step icon carries the status colour; the words say the same thing so colour is never the only cue.
- */
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-lg border border-line bg-surface-2 px-2 py-0.5 text-xs text-ink-2">{children}</span>;
+}
+
 function Row({
   icon,
   tone,
-  name,
-  note,
-  chips,
-  timing,
+  title,
+  meta,
+  children,
   detail,
-  current,
 }: {
   icon: React.ReactNode;
   tone: Tone;
-  name: string;
-  note?: string;
-  chips?: React.ReactNode;
-  timing?: string;
+  title: string;
+  meta?: string;
+  children?: React.ReactNode;
   detail?: React.ReactNode;
-  current?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   return (
     <motion.li
-      initial={reduce ? false : { opacity: 0, y: 4 }}
+      initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
-      aria-current={current ? "step" : undefined}
-      className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 py-1.5 sm:grid-cols-[16px_8rem_minmax(0,1fr)_auto]"
+      transition={{ type: "spring", stiffness: 260, damping: 26 }}
+      className="relative grid grid-cols-[20px_1fr] gap-x-3 pb-3 last:pb-0"
     >
-      <span className={`row-start-1 self-center ${TONE_CLASS[tone]}`} aria-hidden>
-        {icon}
+      <span className="relative z-10 mt-0.5 grid size-5 place-items-center rounded-full bg-surface">
+        <StatusIcon tone={tone} />
       </span>
-      <span className="col-start-2 row-start-1 text-sm font-medium text-ink">{name}</span>
-      <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:col-start-3 sm:row-start-1">
-        {note && <span className={tone === "warn" ? "text-warn" : current ? "text-ink" : "text-ink-2"}>{note}</span>}
-        {chips}
-        {detail && (
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink"
-          >
-            {open ? "Hide SQL" : "Show SQL"}
-            <CaretDown size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
-          </button>
-        )}
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-ink-2" aria-hidden>
+            {icon}
+          </span>
+          <span className="text-sm font-medium">{title}</span>
+          {meta && <span className="tabular font-mono text-xs text-muted">{meta}</span>}
+          {detail && (
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink"
+            >
+              {open ? "Hide" : "Details"}
+              <CaretDown size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+            </button>
+          )}
+        </div>
+        {children && <div className="mt-1.5 flex flex-wrap gap-1.5">{children}</div>}
+        <AnimatePresence initial={false}>
+          {open && detail && (
+            <motion.div
+              initial={reduce ? false : { height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="pt-2">{detail}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-      <span className="tabular col-start-3 row-start-1 text-right text-xs text-muted sm:col-start-4">{timing}</span>
-      <AnimatePresence initial={false}>
-        {open && detail && (
-          <motion.div
-            initial={reduce ? false : { height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="col-span-2 col-start-2 overflow-hidden sm:col-span-3"
-          >
-            <div className="pb-1 pt-2">{detail}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.li>
   );
 }
@@ -120,46 +116,45 @@ export function SqlBlock({ sql }: { sql: string }) {
       >
         <Copy size={12} /> {copied ? "Copied" : "Copy SQL"}
       </button>
-      <pre tabIndex={0} aria-label="SQL query" className="max-h-72 overflow-auto p-3 pr-24 font-mono text-[12px] leading-relaxed text-ink-2">
+      <pre className="max-h-72 overflow-auto p-3 pr-24 font-mono text-[12px] leading-relaxed text-ink-2">
         <code>{sql.trim()}</code>
       </pre>
     </div>
   );
 }
 
-const ICON = { size: 16, weight: "regular" as const };
-
 function stepRow(step: Step, index: number) {
   switch (step.step) {
     case "understood": {
       const chips = filterChips(step.filters);
-      const how = step.path === "analytical" ? `SQL, ${(INTENT_LABELS[step.intent ?? "custom"] ?? step.intent ?? "custom").toLowerCase()}` : "profile search";
-      const fallback = step.router !== "llm";
+      const how = step.path === "analytical" ? `SQL, ${INTENT_LABELS[step.intent ?? "custom"] ?? step.intent}` : "Profile search";
       return (
         <Row
           key={index}
-          icon={<NavigationArrow {...ICON} />}
-          tone={fallback ? "warn" : "ok"}
-          name="Understood"
-          note={fallback ? `Keyword fallback chose ${how}` : `AI router chose ${how}`}
-          chips={chips.length ? chips.map((c) => <Chip key={c}>{c}</Chip>) : <Chip>no filters</Chip>}
-        />
+          icon={<NavigationArrow size={14} />}
+          tone={step.router === "llm" ? "ok" : "warn"}
+          title={`Understood: ${how}`}
+          meta={step.router === "llm" ? "AI router" : "keyword fallback"}
+        >
+          {chips.length ? chips.map((c) => <Chip key={c}>{c}</Chip>) : <Chip>no filters</Chip>}
+        </Row>
       );
     }
     case "sql": {
-      const rows = step.rows != null ? `${step.rows} ${step.rows === 1 ? "row" : "rows"}` : "";
-      const note =
+      const title =
         step.status === "success"
-          ? step.attempt > 1 ? `Repaired query ran${rows ? `, ${rows}` : ""}` : `Query ran${rows ? `, ${rows}` : ""}`
-          : step.status === "empty" ? "Query ran but returned no rows" : "Database error, asking the model to repair the query";
+          ? step.attempt > 1 ? `Repaired SQL ran (attempt ${step.attempt})` : "SQL ran"
+          : step.status === "empty" ? "SQL returned no rows" : `SQL failed, repairing (attempt ${step.attempt})`;
+      const meta = [step.rows != null && step.status === "success" ? `${step.rows} rows` : null, formatMs(step.ms)]
+        .filter(Boolean)
+        .join(" / ");
       return (
         <Row
           key={index}
-          icon={step.status === "success" ? <Database {...ICON} /> : <WarningCircle {...ICON} />}
+          icon={<Database size={14} />}
           tone={step.status === "success" ? "ok" : "warn"}
-          name={step.attempt > 1 ? `SQL, attempt ${step.attempt}` : "SQL"}
-          note={note}
-          timing={formatMs(step.ms)}
+          title={title}
+          meta={meta}
           detail={<SqlBlock sql={step.sql} />}
         />
       );
@@ -168,20 +163,19 @@ function stepRow(step: Step, index: number) {
       return (
         <Row
           key={index}
-          icon={<MagnifyingGlass {...ICON} />}
+          icon={<MagnifyingGlass size={14} />}
           tone={step.fallback_without_filters ? "warn" : "ok"}
-          name="Search"
-          note={`${step.fallback_without_filters ? "No exact match, widened the search: " : "Searched the profile index: "}${step.matches} ${step.matches === 1 ? "match" : "matches"}`}
+          title={step.fallback_without_filters ? "No exact match, widened the search" : "Searched the profile index"}
+          meta={`${step.matches} matches`}
         />
       );
     case "answer":
       return (
         <Row
           key={index}
-          icon={<PenNib {...ICON} />}
+          icon={<PenNib size={14} />}
           tone={step.llm_used ? "ok" : "warn"}
-          name="Answer"
-          note={step.llm_used ? "Written by the LLM" : "Built from the data alone"}
+          title={step.llm_used ? "Answer written by the LLM" : "Answer built from the data alone"}
         />
       );
   }
@@ -200,21 +194,14 @@ export function RunLog({
 }) {
   return (
     <div className={className}>
-      <ol className="divide-y divide-line" aria-label="How this answer was worked out">
+      <ol className="relative before:absolute before:bottom-2 before:left-[9.5px] before:top-2 before:w-px before:bg-line-strong" aria-label="How this answer was worked out">
         {steps.map(stepRow)}
         {phase && (
-          <Row
-            key="phase"
-            icon={<CircleNotch {...ICON} className="animate-spin motion-reduce:animate-none" />}
-            tone="active"
-            name="In progress"
-            note={PHASE_LABEL[phase]}
-            current
-          />
+          <Row key="phase" icon={null} tone="active" title={PHASE_LABEL[phase]} />
         )}
       </ol>
       {elapsedMs != null && !phase && (
-        <p className="tabular mt-2 text-right text-xs text-muted">Answered in {formatMs(elapsedMs)}</p>
+        <p className="tabular mt-2 pl-8 font-mono text-xs text-muted">Answered in {formatMs(elapsedMs)}</p>
       )}
     </div>
   );

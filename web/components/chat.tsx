@@ -2,17 +2,16 @@
 
 import {
   ArrowClockwise,
+  ArrowRight,
   ArrowUp,
   CaretDown,
-  CaretRight,
   Check,
-  Clock,
   Copy,
   Stop,
   WarningCircle,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDate, formatMs, formatPosition } from "@/lib/format";
 import {
   applyEvent,
@@ -37,7 +36,8 @@ import { RunLog, SqlBlock } from "./run-log";
 const STARTERS = [
   "What is the average temperature at different depths in the Arabian Sea?",
   "Which floats measured low oxygen in the Arabian Sea?",
-  "How has the average temperature near the equator changed over time?",
+  "Compare surface temperature across ocean regions",
+  "Show me salinity profiles near the equator in March 2026",
 ];
 const REGIONS = ["Arabian Sea", "Bay of Bengal", "Southern Indian Ocean", "Equatorial Indian Ocean"];
 
@@ -52,52 +52,27 @@ function suggestions(result: QueryResult): string[] {
   return out;
 }
 
-function Segmented<T extends string>({ value, options, onChange, name }: {
+function Segmented<T extends string>({ value, options, onChange }: {
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
-  name: string;
 }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  function onKeyDown(e: React.KeyboardEvent, index: number) {
-    const last = options.length - 1;
-    const next =
-      e.key === "ArrowRight" || e.key === "ArrowDown" ? (index === last ? 0 : index + 1)
-      : e.key === "ArrowLeft" || e.key === "ArrowUp" ? (index === 0 ? last : index - 1)
-      : e.key === "Home" ? 0
-      : e.key === "End" ? last
-      : null;
-    if (next == null) return;
-    e.preventDefault();
-    onChange(options[next].value);
-    refs.current[next]?.focus();
-  }
   return (
-    <div role="tablist" aria-label="Result view" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5 text-sm">
-      {options.map((o, i) => {
-        const active = value === o.value;
-        return (
-          <button
-            key={o.value}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            id={`${name}-tab-${o.value}`}
-            role="tab"
-            type="button"
-            aria-selected={active}
-            aria-controls={`${name}-panel`}
-            tabIndex={active ? 0 : -1}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e) => onKeyDown(e, i)}
-            className={`tabular rounded-full px-3 py-1 transition-colors ${
-              active ? "bg-surface font-medium text-ink shadow-card ring-1 ring-line-strong" : "text-ink-2 hover:text-ink"
-            }`}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+    <div role="tablist" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5 text-sm">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          role="tab"
+          type="button"
+          aria-selected={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-full px-3 py-1 transition-colors ${
+            value === o.value ? "bg-surface text-ink shadow-card" : "text-ink-2 hover:text-ink"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -107,7 +82,6 @@ function AnalyticalResult({ result }: { result: QueryResult }) {
   const sql = (result.retrieved_metadata[0]?.sql_query as string | undefined) ?? result.context_documents[0] ?? "";
   const chart = ResultChart({ intent: result.intent, rows });
   const [tab, setTab] = useState<"chart" | "table" | "sql">(chart ? "chart" : "table");
-  const name = useId();
   if (!rows.length) return null;
   return (
     <div className="mt-5 rounded-[var(--radius-card)] border border-line bg-surface p-4 md:p-5">
@@ -116,7 +90,6 @@ function AnalyticalResult({ result }: { result: QueryResult }) {
         <Segmented
           value={tab}
           onChange={setTab}
-          name={name}
           options={[
             ...(chart ? [{ value: "chart" as const, label: "Chart" }] : []),
             { value: "table" as const, label: `Data (${rows.length})` },
@@ -124,11 +97,9 @@ function AnalyticalResult({ result }: { result: QueryResult }) {
           ]}
         />
       </div>
-      <div role="tabpanel" id={`${name}-panel`} aria-labelledby={`${name}-tab-${tab}`}>
-        {tab === "chart" && chart}
-        {tab === "table" && <DataTable rows={rows} />}
-        {tab === "sql" && <SqlBlock sql={sql} />}
-      </div>
+      {tab === "chart" && chart}
+      {tab === "table" && <DataTable rows={rows} />}
+      {tab === "sql" && <SqlBlock sql={sql} />}
     </div>
   );
 }
@@ -165,7 +136,7 @@ function SemanticResult({ result }: { result: QueryResult }) {
                   </div>
                   {sensors.length > 0 && <div className="mt-1 text-xs text-muted">Sensors: {sensors.join(", ")}</div>}
                 </div>
-                <CaretRight size={14} className="shrink-0 text-muted group-hover:text-ink" aria-hidden />
+                <ArrowRight size={14} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
               </Link>
             </li>
           );
@@ -175,10 +146,8 @@ function SemanticResult({ result }: { result: QueryResult }) {
   );
 }
 
-function RunSummary({ run, defaultOpen }: { run: Run; defaultOpen: boolean }) {
-  // The latest answer shows its steps; older ones stay collapsed. A click on the summary overrides either.
-  const [chosen, setChosen] = useState<boolean | null>(null);
-  const open = chosen ?? defaultOpen;
+function RunSummary({ run }: { run: Run }) {
+  const [open, setOpen] = useState(false);
   const understood = run.steps.find((s) => s.step === "understood");
   const elapsed = run.finishedAt ? run.finishedAt - run.startedAt : null;
   const repaired = run.steps.some((s) => s.step === "sql" && s.status !== "success");
@@ -191,9 +160,9 @@ function RunSummary({ run, defaultOpen }: { run: Run; defaultOpen: boolean }) {
     <div className="rounded-xl border border-line bg-surface">
       <button
         type="button"
-        onClick={() => setChosen(!open)}
+        onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface-2"
+        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-left text-sm"
       >
         <span className="text-ink-2">Answered with</span>
         <span className="font-medium">{how}</span>
@@ -202,14 +171,14 @@ function RunSummary({ run, defaultOpen }: { run: Run; defaultOpen: boolean }) {
         ))}
         {(fallback || repaired) && (
           <span className="inline-flex items-center gap-1 text-xs text-warn">
-            <WarningCircle size={12} aria-hidden /> {fallback ? "keyword fallback" : "SQL repaired"}
+            <WarningCircle size={12} weight="fill" /> {fallback ? "keyword fallback" : "SQL repaired"}
           </span>
         )}
-        <span className="tabular ml-auto text-xs text-muted">{run.steps.length} {run.steps.length === 1 ? "step" : "steps"}{elapsed != null ? `, ${formatMs(elapsed)}` : ""}</span>
-        <CaretDown size={12} aria-hidden className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+        <span className="tabular ml-auto font-mono text-xs text-muted">{run.steps.length} steps{elapsed != null ? `, ${formatMs(elapsed)}` : ""}</span>
+        <CaretDown size={12} className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="border-t border-line px-3 py-1.5">
+        <div className="border-t border-line px-3 py-3">
           <RunLog steps={run.steps} phase={null} />
         </div>
       )}
@@ -238,17 +207,14 @@ function Turn({ run, now, onRetry, onAsk, isLast }: {
 
       <div className="grid gap-4">
         {run.status === "streaming" ? (
-          <div className="rounded-xl border border-line bg-surface px-3 py-1.5">
+          <div className="rounded-xl border border-line bg-surface px-3 py-3">
             <RunLog steps={run.steps} phase={phase} />
             {waking && (
-              <p className="flex items-start gap-3 border-t border-line py-2 text-sm text-ink-2" role="status">
-                <Clock size={16} className="mt-0.5 shrink-0 text-warn" aria-hidden />
-                The API is waking up (free hosting sleeps when idle). The first answer can take up to a minute.
-              </p>
+              <p className="mt-2 pl-8 text-xs text-ink-2">The API is waking up (free hosting sleeps when idle). The first answer can take up to a minute.</p>
             )}
           </div>
         ) : run.steps.length > 0 ? (
-          <RunSummary run={run} defaultOpen={isLast} />
+          <RunSummary run={run} />
         ) : null}
 
         {compact ? (
@@ -262,10 +228,10 @@ function Turn({ run, now, onRetry, onAsk, isLast }: {
 
         {run.status === "error" && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm" role="alert">
-            <WarningCircle size={18} className="text-warn" aria-hidden />
+            <WarningCircle size={18} weight="fill" className="text-warn" />
             <span className="flex-1 text-ink-2">{run.error}</span>
             <button type="button" onClick={() => onRetry(run.question)} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1 hover:bg-surface-2">
-              <ArrowClockwise size={14} aria-hidden /> Try again
+              <ArrowClockwise size={14} /> Try again
             </button>
           </div>
         )}
@@ -395,13 +361,13 @@ export function Chat({ initialQuestion, coverage }: { initialQuestion?: string; 
               Ask about temperature, salinity, oxygen, chlorophyll, nitrate or pH in the Indian Ocean. Statistics
               become SQL; questions about particular profiles become a search.
             </p>
-            <ul className="mt-8 max-w-[72ch] divide-y divide-line border-y border-line">
+            <ul className="mt-8 grid gap-2 sm:grid-cols-2">
               {STARTERS.map((q) => (
                 <li key={q}>
                   <button
                     type="button"
                     onClick={() => ask(q)}
-                    className="w-full px-2 py-3.5 text-left text-[15px] leading-snug text-ink transition-colors hover:bg-surface-2"
+                    className="h-full w-full rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3 text-left text-[15px] leading-snug transition-colors hover:border-line-strong"
                   >
                     {q}
                   </button>
@@ -449,7 +415,7 @@ export function Chat({ initialQuestion, coverage }: { initialQuestion?: string; 
             type="submit"
             disabled={!streaming && !input.trim()}
             aria-label={streaming ? "Stop" : "Ask"}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-transform active:scale-[0.96] disabled:bg-surface-2 disabled:text-muted"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-transform active:scale-[0.96] disabled:opacity-40"
           >
             {streaming ? <Stop size={16} weight="fill" /> : <ArrowUp size={18} weight="bold" />}
           </button>

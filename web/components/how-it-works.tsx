@@ -84,12 +84,12 @@ export function HowItWorks({ stages }: { stages: Stage[] }) {
             ref={(el) => {
               refs.current[i] = el;
             }}
-            className="lg:flex lg:min-h-[38vh] lg:items-center"
+            className="lg:flex lg:min-h-[62vh] lg:items-center"
           >
-            <div className={`transition-opacity duration-500 ${i === active ? "lg:opacity-100" : "lg:opacity-55"}`}>
+            <div className={`transition-opacity duration-500 ${i === active ? "lg:opacity-100" : "lg:opacity-40"}`}>
               <h3 className="text-xl font-semibold tracking-tight md:text-2xl">{stage.title}</h3>
               <p className="mt-3 max-w-[52ch] leading-relaxed text-ink-2">{stage.body}</p>
-              <p className="tabular mt-3 text-sm text-muted">{stage.detail}</p>
+              <p className="tabular mt-4 font-mono text-xs text-muted">{stage.detail}</p>
             </div>
           </li>
         ))}
