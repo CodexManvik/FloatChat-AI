@@ -8,4 +8,4 @@ Earlier experiments kept for reference. They are **not** used by the app:
 - `extensibility_framework.py`, `demo_extensibility.py` – sketch of a multi-dataset (gliders, buoys, satellites) framework
 
 The current pipeline is `scripts/fetch_argo_data.py` (download real ARGO data) → `ingest.py` (PostgreSQL + ChromaDB).
-They expect the old `tempsal.nc` file and the old schema; run them from the repo root as modules, e.g. `python -m legacy.query_chroma`.
+They expect the old `tempsal.nc` file and the old schema; run them from the repo root as modules, e.g. `python -m archive.legacy.query_chroma`.

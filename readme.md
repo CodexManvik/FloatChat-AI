@@ -163,7 +163,7 @@ and AI logic stays in the API.
   temperature-salinity diagram; a comparison page overlays two floats.
 - Colours for data are the oceanographers' own cmocean scales; light and dark themes follow the system setting.
 
-The Streamlit app that served as the interim UI is retired to `legacy/streamlit/` (it still runs; see its README).
+The Streamlit app that served as the interim UI is retired to `archive/legacy/streamlit/` (it still runs; see its README).
 
 <details>
 <summary>What the interim Streamlit app did</summary>
@@ -207,7 +207,7 @@ FloatChat-AI/
 ├── tests/                  # unit/ and integration/
 ├── docs/                   # screenshots, design specs and plans
 ├── Dockerfile.api, docker-compose.yml, requirements*.txt, .env.example, DEPLOY.md
-└── legacy/                 # the retired Streamlit apps and early prototype scripts, kept for reference
+└── archive/                # (not used by the app) the retired Streamlit apps and early prototype scripts, kept for reference
 ```
 
 ---
@@ -399,7 +399,7 @@ New data needs new embeddings, which takes a few minutes on a CPU. The region fi
 - Free hosting: the API sleeps when idle (a keep-awake ping covers this) and the LLM has a daily budget, after which
   answers are built from the data alone.
 - Ideas: more ocean basins, comparing a float with the regional average, and saved conversations.
-- `legacy/` holds the retired Streamlit apps and early prototype scripts.
+- `archive/legacy/` holds the retired Streamlit apps and early prototype scripts; nothing in the app imports it.
 
 ## 🙏 Acknowledgments
 
