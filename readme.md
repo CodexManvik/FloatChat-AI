@@ -1,5 +1,7 @@
 # 🌊 FloatChat: talk to the ocean
 
+[![CI](https://github.com/CodexManvik/FloatChat-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/CodexManvik/FloatChat-AI/actions/workflows/ci.yml)
+
 **Ask questions about a year of real ocean data in plain English. FloatChat writes the SQL or searches the
 profiles, shows every step it took, and draws the charts.**
 
@@ -7,8 +9,8 @@ profiles, shows every step it took, and draws the charts.**
 
 [![FloatChat landing page](docs/screenshots/web-landing.png)](https://float-chat-ai-teal.vercel.app)
 
-**Live API:** [floatchat-ai-svjw.onrender.com/docs](https://floatchat-ai-svjw.onrender.com/docs) ·
-**Benchmark:** 30/30 questions fully correct ([details](eval/latest.md)) · **Deploy your own:** [DEPLOY.md](DEPLOY.md)
+**Live API:** [floatchat-ai-svjw.onrender.com/docs](https://floatchat-ai-svjw.onrender.com/docs) (Render free tier: the first request after idle can take about a minute while it cold-starts) ·
+**Benchmark:** 30/30 on the dev set; held-out set written, not yet run against a live API ([details](eval/latest.md)) · **Deploy your own:** [DEPLOY.md](DEPLOY.md)
 
 **Contents:** [What FloatChat is](#-what-floatchat-is) · [How it's built](#-how-its-built) ·
 [How well it works](#-how-well-it-works) · [Run it on your machine](#-run-it-on-your-machine) ·
@@ -214,7 +216,7 @@ FloatChat-AI/
 
 ## 📏 How well it works
 
-`eval/questions.json` holds 30 benchmark questions covering every analysis, every region, months, years, sensors,
+`eval/questions.json` (the dev set) holds 30 benchmark questions covering every analysis, every region, months, years, sensors,
 descriptive searches and follow-ups. Each says how it should be understood, and the runner checks three things:
 
 - **Routing:** SQL or profile search, and for SQL, the right analysis
@@ -226,20 +228,30 @@ descriptive searches and follow-ups. Each says how it should be understood, and 
 python -m eval --api https://floatchat-ai-svjw.onrender.com   # paced for the public rate limit, ~4 minutes
 ```
 
-It writes `eval/latest.md` (the table below) and `eval/latest.json`. GitHub Actions runs it against the live API
+It writes `eval/latest.md` (dev set and held-out set, reported separately) and `eval/latest.json`. GitHub Actions runs it against the live API
 every Monday (`eval.yml`) and shows the table in the job summary. Without an LLM the keyword router still handles the
 template questions and simple follow-ups; the free-phrasing and custom-SQL questions are where the LLM earns its keep.
 
 <!-- eval-score -->
-**Latest score (live API, 9 Nov 2026): 30/30 questions fully correct.**
+**Dev set (`eval/questions.json`, live API, 9 Nov 2026): 30/30 questions fully correct.** These 30 questions are the
+ones the router was developed against, so this number shows regressions are caught, not how well it generalises.
 
 | Routing | Filters | Answer checks | Median latency | Answers written by the LLM |
 |---|---|---|---|---|
-| 100% | 100% | 100% | 1.9 s | 28/30 |
+| 100% | 100% | 100% | 1.9 s | 28/30 (2 template fallbacks) |
+
+**Held-out set (`eval/heldout_questions.json`): 32 new questions, not run yet.** It needs a database loaded with the
+bundled snapshot plus an LLM key, and neither was available when it was written. Run it with
+`python -m eval --set heldout --api http://localhost:8000`; `eval/latest.md` then reports it separately from the dev
+set. Every held-out case records in its `ground_truth` field how the expectation was derived (the schema and region
+vocabulary, or counts recomputed from `data/argo_profiles.csv.gz`).
 
 The benchmark asks its questions back to back, so Groq's free tier sometimes hits its tokens-per-minute limit. When
 that happens FloatChat still answers with a plain summary of the data, and the run log marks it *Answer built from
 the data alone*. The full per-question table is in [`eval/latest.md`](eval/latest.md).
+
+Without any LLM or database, `python -m eval.router_check eval/heldout_questions.json` scores only the keyword
+fallback router: **26/32** held-out questions routed and filtered correctly (**27/30** on the dev set).
 <!-- /eval-score -->
 
 ---
@@ -392,12 +404,30 @@ New data needs new embeddings, which takes a few minutes on a CPU. The region fi
 
 ## 🗺️ Limitations & roadmap
 
+**Tests:** 176 tests are collected (`pytest --collect-only`): 106 unit tests and 70 integration tests. The integration
+tests need PostgreSQL + pgvector and are skipped when no database is reachable (106 passed, 70 skipped on a machine
+without the container); CI runs them all against a pgvector service container.
+
+**Known failures (from the eval and tests, not hypothetical):**
+
+- Without an LLM the keyword router mis-routes free phrasings. On the dev set it gets 3 of 30 wrong: *"Summarize the
+  floats operating in the Arabian Sea"*, *"How many profiles were recorded in the Arabian Sea?"* and *"What was the
+  maximum temperature recorded in the Bay of Bengal in 2026?"* all go to the regional comparison because they contain
+  a region name. On the held-out set it gets 6 of 32 wrong, for example *"Which floats in the Equatorial Indian Ocean
+  have the most profiles?"* and *"What is the lowest temperature measured in the Arabian Sea?"* are sent to profile
+  search, and *"How many distinct floats are in the data?"* to the float summary (`python -m eval.router_check`).
+- In the live dev-set run, 2 of 30 answers (`find-indonesia-january`, `find-thermocline`) were template fallbacks, not
+  LLM-written.
+- The held-out set has not been run end to end against a database and LLM, so its LLM-router and answer-quality
+  numbers do not exist yet.
+
+**Other limits:**
+
 - The bundled local data is a three-month snapshot; the deployed version keeps a rolling 12 months, refreshed daily.
-- Without an LLM, deciding between SQL and search falls back to keywords, which miss free phrasings (see the
-  evaluation). The benchmark's one remaining miss is a borderline question routed to SQL instead of search.
 - Region boundaries are approximate boxes, and the data covers the Indian Ocean only.
-- Free hosting: the API sleeps when idle (a keep-awake ping covers this) and the LLM has a daily budget, after which
-  answers are built from the data alone.
+- Free hosting: the Render free tier **cold-starts** (the API sleeps when idle, so the first request can take around a
+  minute; a keep-awake ping reduces this but does not remove it) and the LLM has a daily budget, after which answers
+  are built from the data alone.
 - Ideas: more ocean basins, comparing a float with the regional average, and saved conversations.
 - `archive/legacy/` holds the retired Streamlit apps and early prototype scripts; nothing in the app imports it.
 
