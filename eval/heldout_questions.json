@@ -1,0 +1,406 @@
+[
+ {
+  "id": "h-depth-eq",
+  "question": "Mean water temperature and salinity at each depth near the equator, 2024",
+  "expect": {
+   "path": "analytical",
+   "intent": "avg_by_depth",
+   "filters": {
+    "region": "Equatorial Indian Ocean",
+    "year": 2024
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-depth-so-feb",
+  "question": "Vertical profile of average salinity in the Southern Indian Ocean for February",
+  "expect": {
+   "path": "analytical",
+   "intent": "avg_by_depth",
+   "filters": {
+    "region": "Southern Indian Ocean",
+    "month_num": 2
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-depth-eastern",
+  "question": "Average temperature versus depth in the eastern Indian Ocean",
+  "expect": {
+   "path": "analytical",
+   "intent": "avg_by_depth",
+   "filters": {
+    "region": "Eastern Indian Ocean"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-regions-sal",
+  "question": "Which ocean region is saltiest in the top 100 m?",
+  "expect": {
+   "path": "analytical",
+   "intent": "regional_comparison",
+   "filters": {}
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-regions-jan",
+  "question": "Compare the regions in January 2024",
+  "expect": {
+   "path": "analytical",
+   "intent": "regional_comparison",
+   "filters": {
+    "month_num": 1,
+    "year": 2024
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-regions-two",
+  "question": "Is the Arabian Sea saltier than the Bay of Bengal?",
+  "expect": {
+   "path": "analytical",
+   "intent": [
+    "regional_comparison",
+    "custom"
+   ],
+   "filters": {}
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted; deliberately hard: names two regions, so a single region filter would be wrong"
+ },
+ {
+  "id": "h-layers-bob",
+  "question": "How do surface, intermediate and deep layers differ in the Bay of Bengal?",
+  "expect": {
+   "path": "analytical",
+   "intent": "depth_ranges",
+   "filters": {
+    "region": "Bay of Bengal"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-layers-march",
+  "question": "Average temperature in each depth layer in March 2024",
+  "expect": {
+   "path": "analytical",
+   "intent": "depth_ranges",
+   "filters": {
+    "month_num": 3,
+    "year": 2024
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-trend-eq",
+  "question": "How did mean temperature change from month to month in the Equatorial Indian Ocean?",
+  "expect": {
+   "path": "analytical",
+   "intent": "temporal_trends",
+   "filters": {
+    "region": "Equatorial Indian Ocean"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-trend-so",
+  "question": "Monthly average salinity trend in the Southern Indian Ocean during 2024",
+  "expect": {
+   "path": "analytical",
+   "intent": "temporal_trends",
+   "filters": {
+    "region": "Southern Indian Ocean",
+    "year": 2024
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-floats-eq",
+  "question": "Which floats in the Equatorial Indian Ocean have the most profiles?",
+  "expect": {
+   "path": "analytical",
+   "intent": "float_summary",
+   "filters": {
+    "region": "Equatorial Indian Ocean"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-floats-overview",
+  "question": "Give me an overview of every float in the dataset",
+  "expect": {
+   "path": "analytical",
+   "intent": "float_summary",
+   "filters": {}
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-bgc-chl",
+  "question": "Mean chlorophyll concentration by zone",
+  "expect": {
+   "path": "analytical",
+   "intent": "bgc_analysis",
+   "filters": {},
+   "optional_filters": [
+    "has_chlorophyll"
+   ]
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-bgc-nitrate-so",
+  "question": "Average nitrate in each zone of the Southern Indian Ocean",
+  "expect": {
+   "path": "analytical",
+   "intent": "bgc_analysis",
+   "filters": {
+    "region": "Southern Indian Ocean"
+   },
+   "optional_filters": [
+    "has_nitrate"
+   ]
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-bgc-oxy-eq",
+  "question": "Compare dissolved oxygen levels around the equator",
+  "expect": {
+   "path": "analytical",
+   "intent": "bgc_analysis",
+   "filters": {
+    "region": "Equatorial Indian Ocean"
+   },
+   "optional_filters": [
+    "has_oxygen"
+   ]
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-count-so",
+  "question": "How many profiles does the Southern Indian Ocean have?",
+  "expect": {
+   "path": "analytical",
+   "intent": "custom",
+   "filters": {
+    "region": "Southern Indian Ocean"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-count-feb",
+  "question": "Count the profiles taken in February 2024",
+  "expect": {
+   "path": "analytical",
+   "intent": "custom",
+   "filters": {
+    "month_num": 2,
+    "year": 2024
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-min-temp-arab",
+  "question": "What is the lowest temperature measured in the Arabian Sea?",
+  "expect": {
+   "path": "analytical",
+   "intent": "custom",
+   "filters": {
+    "region": "Arabian Sea"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-max-sal-eq",
+  "question": "Highest salinity value recorded near the equator",
+  "expect": {
+   "path": "analytical",
+   "intent": "custom",
+   "filters": {
+    "region": "Equatorial Indian Ocean"
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-count-floats",
+  "question": "How many distinct floats are in the data?",
+  "expect": {
+   "path": "analytical",
+   "intent": "custom",
+   "filters": {}
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-find-bob-feb",
+  "question": "Show me profiles from the Bay of Bengal in February 2024",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Bay of Bengal",
+    "month_num": 2,
+    "year": 2024
+   }
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024)"
+ },
+ {
+  "id": "h-find-so-oxy",
+  "question": "Find profiles in the Southern Indian Ocean with oxygen measurements",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Southern Indian Ocean",
+    "has_oxygen": true
+   }
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024)"
+ },
+ {
+  "id": "h-find-arab-chl",
+  "question": "Which Arabian Sea profiles have chlorophyll data?",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Arabian Sea",
+    "has_chlorophyll": true
+   }
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024)"
+ },
+ {
+  "id": "h-find-eq-ph",
+  "question": "Profiles near the equator that measured pH",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Equatorial Indian Ocean",
+    "has_ph": true
+   }
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024)"
+ },
+ {
+  "id": "h-find-east-jan",
+  "question": "Show floats near Australia in January 2024",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Eastern Indian Ocean",
+    "month_num": 1,
+    "year": 2024
+   }
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024)"
+ },
+ {
+  "id": "h-nomatch-bob-nitrate",
+  "question": "Find nitrate measurements in the Bay of Bengal",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Bay of Bengal",
+    "has_nitrate": true
+   },
+   "no_match": true
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024); snapshot has 0 Bay of Bengal profiles with nitrate (12 with oxygen, 10 with chlorophyll)"
+ },
+ {
+  "id": "h-nomatch-bob-ph",
+  "question": "Show Bay of Bengal profiles with pH sensors",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Bay of Bengal",
+    "has_ph": true
+   },
+   "no_match": true
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024); snapshot has 0 Bay of Bengal profiles with pH"
+ },
+ {
+  "id": "h-nomatch-2025",
+  "question": "Find profiles in the Arabian Sea in 2025",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Arabian Sea",
+    "year": 2025
+   },
+   "no_match": true
+  },
+  "ground_truth": "data/argo_profiles.csv.gz: profile counts per region/month/sensor recomputed from the bundled snapshot (region via floatchat.regions.region_for); valid only against a DB loaded with `python -m pipeline snapshot` (Jan-Mar 2024); snapshot contains only 2024"
+ },
+ {
+  "id": "h-find-fronts",
+  "question": "Show profiles with a sharp halocline",
+  "expect": {
+   "path": "semantic",
+   "filters": {}
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted"
+ },
+ {
+  "id": "h-follow-region",
+  "question": "what about the Southern Indian Ocean",
+  "follow_up_of": "h-depth-eq",
+  "expect": {
+   "path": "analytical",
+   "intent": "avg_by_depth",
+   "filters": {
+    "region": "Southern Indian Ocean"
+   },
+   "optional_filters": [
+    "year"
+   ]
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted; follow-up replaces region and keeps the analysis; year inherited is optional"
+ },
+ {
+  "id": "h-follow-sensor",
+  "question": "only the ones with chlorophyll",
+  "follow_up_of": "h-find-arab-chl",
+  "expect": {
+   "path": "semantic",
+   "filters": {
+    "region": "Arabian Sea",
+    "has_chlorophyll": true
+   }
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted; follow-up adds a sensor to the previous search"
+ },
+ {
+  "id": "h-follow-month",
+  "question": "same but for January",
+  "follow_up_of": "h-trend-so",
+  "expect": {
+   "path": "analytical",
+   "intent": "temporal_trends",
+   "filters": {
+    "region": "Southern Indian Ocean",
+    "month_num": 1
+   },
+   "optional_filters": [
+    "year"
+   ]
+  },
+  "ground_truth": "schema+regions.py: expected path/intent/filters follow the documented intents (router.INTENT_HELP) and region/sensor/month/year filter vocabulary; no numeric answer is asserted; deliberately hard: month filter on a monthly-trend analysis; year inherited is optional"
+ }
+]

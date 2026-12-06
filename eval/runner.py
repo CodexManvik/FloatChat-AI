@@ -191,10 +191,10 @@ def _pct(x: float) -> str:
     return f"{x * 100:.0f}%"
 
 
-def to_markdown(summary: dict, results: list[dict], api: str, ran_at: str) -> str:
+def to_markdown(summary: dict, results: list[dict], api: str, ran_at: str, label: str = "", level: str = "##") -> str:
     tick = {True: "✅", False: "❌"}
     lines = [
-        f"## FloatChat evaluation — {summary['passed']}/{summary['cases']} questions fully correct",
+        f"{level} FloatChat evaluation{label} — {summary['passed']}/{summary['cases']} questions fully correct",
         "",
         f"Run against `{api}` on {ran_at}.",
         "",
@@ -206,8 +206,12 @@ def to_markdown(summary: dict, results: list[dict], api: str, ran_at: str) -> st
         f"| Median latency | {summary['median_latency_ms']} ms |" if summary["median_latency_ms"] is not None
         else "| Median latency | n/a |",
         f"| Understood by the LLM router | {summary['llm_routed']}/{summary['cases']} |",
-        f"| Answers written by the LLM | {summary['llm_wrote_answer']}/{summary['cases']} |",
+        f"| Answers written by the LLM | {summary['llm_wrote_answer']}/{summary['cases']} "
+        f"({summary['cases'] - summary['llm_wrote_answer']} template fallbacks) |",
         "",
+        *([f"Template fallbacks (answer built from the data alone, not by the LLM): "
+           f"{', '.join('`' + r['id'] + '`' for r in results if not r['llm_wrote_answer'])}.", ""]
+          if any(not r["llm_wrote_answer"] for r in results) else []),
         "| Case | Question | Routing | Filters | Answer | Notes |",
         "|---|---|---|---|---|---|",
     ]
@@ -218,3 +222,27 @@ def to_markdown(summary: dict, results: list[dict], api: str, ran_at: str) -> st
         lines.append(f"| `{r['id']}` | {question}{follow} | {tick[r['routing']]} | {tick[r['filters']]} | "
                      f"{tick[r['answer']]} | {note} |")
     return "\n".join(lines) + "\n"
+
+
+def combined_markdown(dev: dict | None, heldout: dict | None) -> str:
+    """One report with the dev set and the held-out set scored separately. Each argument is a saved results file."""
+    lines = [
+        "# FloatChat evaluation",
+        "",
+        "Two question sets are reported separately and never averaged together:",
+        "",
+        "- **Dev set** (`eval/questions.json`): the questions the router and prompts were developed against. A high score "
+        "here shows regressions are caught; it is not evidence of generalisation.",
+        "- **Held-out set** (`eval/heldout_questions.json`): written after the dev set was frozen, not used to tune "
+        "anything. Each case records how its expectation was derived (`ground_truth`).",
+        "",
+    ]
+    for title, data, name in (("Dev set", dev, "questions.json"), ("Held-out set", heldout, "heldout_questions.json")):
+        if data is None:
+            lines += [f"## {title}", "", f"**Not run.** No saved results for `{name}` yet "
+                      f"(`python -m eval --set {'dev' if title == 'Dev set' else 'heldout'} --api <url>`).", ""]
+            continue
+        body = to_markdown(data["summary"], data["results"], data["api"], data["ran_at"],
+                           label=f" ({title.lower()})", level="##")
+        lines += [body]
+    return "\n".join(lines).rstrip() + "\n"

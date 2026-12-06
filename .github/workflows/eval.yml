@@ -30,4 +30,5 @@ jobs:
           name: eval-results
           path: |
             eval/latest.json
+            eval/heldout_latest.json
             eval/latest.md

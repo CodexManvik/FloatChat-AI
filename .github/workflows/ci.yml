@@ -5,6 +5,24 @@ on:
   pull_request:
 
 jobs:
+  unit:
+    # Fast feedback with no database: lint plus the unit tests (tests/unit). The integration tests run in `test` below.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/floatchat
+          key: minilm-onnx-v1
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest tests/unit -q
+
   test:
     runs-on: ubuntu-latest
     services:

@@ -7,7 +7,7 @@ chroma_db
 .pytest_cache
 .ruff_cache
 .claude
-legacy
+archive
 tests
 docs
 web

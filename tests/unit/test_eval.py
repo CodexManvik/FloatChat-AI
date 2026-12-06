@@ -153,3 +153,33 @@ def test_the_shipped_benchmark_is_valid():
     assert len(cases) >= 30
     assert {c["expect"]["path"] for c in cases} == {"analytical", "semantic"}
     assert sum(bool(c.get("follow_up_of")) for c in cases) >= 3
+
+
+def test_the_heldout_benchmark_is_valid_and_disjoint_from_the_dev_set():
+    from eval.__main__ import HERE
+
+    heldout = load_cases(HERE / "heldout_questions.json")
+    dev = load_cases(HERE / "questions.json")
+    assert len(heldout) >= 30
+    assert all(c.get("ground_truth") for c in heldout)
+    assert not {c["question"].lower() for c in heldout} & {c["question"].lower() for c in dev}
+    assert not {c["id"] for c in heldout} & {c["id"] for c in dev}
+
+
+def test_combined_report_keeps_the_sets_separate_and_says_when_one_was_not_run():
+    from eval.runner import combined_markdown
+
+    results = [check_case(DEPTH, 200, analytical(), 100)]
+    data = {"api": "http://api", "ran_at": "now", "summary": summarize(results), "results": results}
+    both = combined_markdown(data, data)
+    assert "(dev set)" in both and "(held-out set)" in both and "Not run" not in both
+    only_dev = combined_markdown(data, None)
+    assert "## Held-out set" in only_dev and "**Not run.**" in only_dev
+
+
+def test_keyword_router_check_runs_offline():
+    from eval.__main__ import HERE
+    from eval.router_check import evaluate
+
+    results = evaluate(load_cases(HERE / "heldout_questions.json"))
+    assert len(results) >= 30 and all("routing" in r for r in results)

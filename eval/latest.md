@@ -1,4 +1,11 @@
-## FloatChat evaluation — 30/30 questions fully correct
+# FloatChat evaluation
+
+Two question sets are reported separately and never averaged together:
+
+- **Dev set** (`eval/questions.json`): the questions the router and prompts were developed against. A high score here shows regressions are caught; it is not evidence of generalisation.
+- **Held-out set** (`eval/heldout_questions.json`): written after the dev set was frozen, not used to tune anything. Each case records how its expectation was derived (`ground_truth`).
+
+## FloatChat evaluation (dev set) — 30/30 questions fully correct
 
 Run against `https://floatchat-ai-svjw.onrender.com` on 2026-11-09 05:16 UTC.
 
@@ -9,7 +16,9 @@ Run against `https://floatchat-ai-svjw.onrender.com` on 2026-11-09 05:16 UTC.
 | Answer checks passed | 100% |
 | Median latency | 1929 ms |
 | Understood by the LLM router | 30/30 |
-| Answers written by the LLM | 28/30 |
+| Answers written by the LLM | 28/30 (2 template fallbacks) |
+
+Template fallbacks (answer built from the data alone, not by the LLM): `find-indonesia-january`, `find-thermocline`.
 
 | Case | Question | Routing | Filters | Answer | Notes |
 |---|---|---|---|---|---|
@@ -43,3 +52,7 @@ Run against `https://floatchat-ai-svjw.onrender.com` on 2026-11-09 05:16 UTC.
 | `follow-month` | and just in March *(follow-up to depth-avg-arabian)* | ✅ | ✅ | ✅ |  |
 | `follow-monthly-arabian` | now for the Arabian Sea *(follow-up to monthly)* | ✅ | ✅ | ✅ |  |
 | `follow-oxygen` | only the ones measuring oxygen *(follow-up to find-bengal)* | ✅ | ✅ | ✅ |  |
+
+## Held-out set
+
+**Not run.** No saved results for `heldout_questions.json` yet (`python -m eval --set heldout --api <url>`).

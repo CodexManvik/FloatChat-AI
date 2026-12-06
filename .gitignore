@@ -68,3 +68,7 @@ logs/
 
 # Local tooling
 .claude/
+
+# Local design tooling notes (not part of the project)
+.impeccable/
+PRODUCT.md
